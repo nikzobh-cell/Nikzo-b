@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إيليت للعقارات | Elite Real Estate</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            /* Palette: Dark Blue, Gray, Black, Brown */
+            --primary-blue: #1e3a8a;       /* Dark Blue */
+            --primary-gray: #4b5563;       /* Gray */
+            --primary-black: #111827;      /* Black */
+            --primary-brown: #78350f;      /* Brown */
+            --accent-gold: #d97706;        /* Gold/Bronze for highlights */
+            
+            --text-color: #1f2937;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+            
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-3d: 0 10px 0 #451a03, 0 15px 20px rgba(0,0,0,0.2); /* Brown 3D shadow */
+            --shadow-3d-hover: 0 5px 0 #451a03, 0 10px 10px rgba(0,0,0,0.2);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --primary-blue: #60a5fa;
+            --primary-gray: #9ca3af;
+            --primary-black: #f9fafb;
+            --primary-brown: #b45309;
+            --accent-gold: #fbbf24;
+            
+            --text-color: #f3f4f6;
+            --bg-color: #0f172a; /* Very Dark Blue/Black */
+            --card-bg: #1e293b;
+            --border-color: #374151;
+            
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            --shadow-3d: 0 10px 0 #451a03, 0 15px 20px rgba(0,0,0,0.6);
+            --shadow-3d-hover: 0 5px 0 #451a03, 0 10px 10px rgba(0,0,0,0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: var(--transition);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        [data-theme="dark"] header {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+        .logo span { color: var(--primary-brown); }
+
+        nav ul { display: flex; gap: 2rem; }
+        nav a {
+            font-weight: 600;
+            position: relative;
+            transition: var(--transition);
+            color: var(--primary-black);
+        }
+        [data-theme="dark"] nav a { color: var(--text-color); }
+        
+        nav a::after {
+            content: ''; position: absolute; bottom: -5px; right: 0;
+            width: 0; height: 2px; background: var(--primary-brown);
+            transition: var(--transition);
+        }
+        nav a:hover::after { width: 100%; }
+
+        .theme-toggle {
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .theme-toggle:hover { background: var(--primary-blue); color: #fff; }
+
+        /* --- Hero Section --- */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Using one of the generated building images */
+            background-image: url('https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/14f18eefe-5b73-4830-a51a-3b759d3943ee.png');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            filter: brightness(0.6);
+        }
+
+        .hero-content { color: #fff; max-width: 800px; padding: 2rem; z-index: 1; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; }
+
+        .btn-3d {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background-color: var(--primary-brown);
+            color: #fff;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            border-radius: 8px;
+            box-shadow: var(--shadow-3d);
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-3d:hover { transform: translateY(5px); box-shadow: var(--shadow-3d-hover); }
+        .btn-3d:active { transform: translateY(10px); box-shadow: none; }
+
+        /* --- Section Styles --- */
+        section { padding: 5rem 5%; }
+        .section-title { text-align: center; margin-bottom: 3rem; }
+        .section-title h2 { font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 1rem; }
+        .section-title p { color: var(--text-color); opacity: 0.7; max-width: 600px; margin: 0 auto; }
+
+        /* --- Featured Properties --- */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .property-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-card:hover { transform: translateY(-10px); }
+
+        .property-img { height: 250px; width: 100%; overflow: hidden; position: relative; }
+        .property-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .property-card:hover .property-img img { transform: scale(1.1); }
+
+        .property-info { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .property-price { color: var(--primary-brown); font-weight: 700; font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .property-title { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-color); }
+        .property-details { display: flex; gap: 1rem; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--primary-gray); }
+        
+        .property-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary-blue);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+        .property-btn:hover { background: var(--primary-black); }
+
+        /* --- Modal (Property Details) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            border-radius: 12px;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(50px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            left: 15px; /* RTL */
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        .modal-close:hover { background: var(--primary-brown); transform: rotate(90deg); }
+
+        .modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+        
+        .modal-gallery { height: 100%; min-height: 400px; }
+        .modal-gallery img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .modal-info { padding: 3rem; }
+        .modal-info h2 { color: var(--primary-blue); font-size: 2rem; margin-bottom: 0.5rem; }
+        .modal-price { color: var(--primary-brown); font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; display: block; }
+        .modal-desc { color: var(--text-color); opacity: 0.8; margin-bottom: 2rem; line-height: 1.8; }
+        
+        .modal-features { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+        .feature-item { display: flex; align-items: center; gap: 0.5rem; color: var(--primary-gray); }
+        .feature-item i { color: var(--primary-brown); }
+
+        .modal-contact-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-brown);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .modal-contact-btn:hover { background: var(--primary-black); }
+
+        @media (max-width: 768px) {
+            .modal-body { grid-template-columns: 1fr; }
+            .modal-gallery { height: 300px; min-height: auto; }
+            .hero h1 { font-size: 2.5rem; }
+            nav { display: none; }
+        }
+
+        /* --- Footer --- */
+        footer { background: var(--primary-black); color: #fff; padding: 3rem 5% 1rem; }
+        .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; }
+        .footer-col h4 { margin-bottom: 1.5rem; color: var(--primary-brown); }
+        .footer-col ul li { margin-bottom: 0.8rem; }
+        .footer-col ul li a { opacity: 0.8; transition: var(--transition); }
+        .footer-col ul li a:hover { opacity: 1; padding-right: 5px; color: var(--primary-brown); }
+        .copyright { text-align: center; opacity: 0.6; font-size: 0.9rem; }
+
+        /* Notification */
+        .notification {
+            position: fixed; bottom: 20px; left: 20px;
+            background: var(--primary-brown); color: #fff;
+            padding: 1rem 2rem; border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateY(100px); opacity: 0;
+            transition: var(--transition); z-index: 3000;
+            font-weight: 600;
+        }
+        .notification.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">إيليت <span>للعقارات</span></div>
+        <nav>
+            <ul>
+                <li><a href="#hero">الرئيسية</a></li>
+                <li><a href="#featured">العقارات</a></li>
+                <li><a href="#projects">المشاريع</a></li>
+                <li><a href="#contact">اتصل بنا</a></li>
+            </ul>
+        </nav>
+        <div class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-content">
+            <h1 class="gsap-hero">أفضل العقارات الحديثة في مدينتك <br> اكتشف منزلك المثالي اليوم</h1>
+            <p class="gsap-hero">نقدم لك مجموعة مختارة من أرقى العقارات السكنية والتجارية بتصاميم عصرية وألوان هادئة.</p>
+            <a href="#featured" class="btn-3d gsap-hero">تصفح العقارات</a>
+        </div>
+    </section>
+
+    <!-- Featured Properties -->
+    <section id="featured">
+        <div class="section-title">
+            <h2>عقارات مميزة</h2>
+            <p>اخترنا لك أفضل الخيارات المتاحة في السوق العقاري</p>
+        </div>
+        <div class="properties-grid" id="propertiesGrid">
+            <!-- Properties injected via JS -->
+        </div>
+    </section>
+
+    <!-- Latest Projects -->
+    <section id="projects" style="background: var(--bg-color);">
+        <div class="section-title">
+            <h2>أحدث المشاريع</h2>
+            <p>مشاريع عقارية جديدة قيد التطوير والتسليم</p>
+        </div>
+        <div class="projects-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div class="property-card gsap-fade-up">
+                <div class="property-img">
+                    <img src="https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/1e555d287-0b40-420e-93bf-05a3974a17c3.png" alt="Project 1">
+                </div>
+                <div class="property-info">
+                    <h3 class="property-title">برج الأعمال المركزي</h3>
+                    <p style="color: var(--primary-gray); margin-bottom: 1rem;">مكاتب إدارية فاخرة في قلب المدينة.</p>
+                    <button class="property-btn" onclick="openModal(4)">عرض التفاصيل</button>
+                </div>
+            </div>
+            <div class="property-card gsap-fade-up">
+                <div class="property-img">
+                    <img src="https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/1648746df-9da4-43d6-b7aa-44566a2b9328.png" alt="Project 2">
+                </div>
+                <div class="property-info">
+                    <h3 class="property-title">فيلا النخبة</h3>
+                    <p style="color: var(--primary-gray); margin-bottom: 1rem;">تصميم عصري يجمع بين الفخامة والخصوصية.</p>
+                    <button class="property-btn" onclick="openModal(1)">عرض التفاصيل</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="section-title">
+            <h2>تواصل معنا</h2>
+            <p>نحن هنا لمساعدتك في إيجاد عقار أحلامك</p>
+        </div>
+        <div style="max-width: 600px; margin: 0 auto; background: var(--card-bg); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow);">
+            <form class="contact-form" id="contactForm" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <label style="font-weight: 600;">الاسم الكامل</label>
+                    <input type="text" required style="padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <label style="font-weight: 600;">البريد الإلكتروني</label>
+                    <input type="email" required style="padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <label style="font-weight: 600;">الرسالة</label>
+                    <textarea rows="4" required style="padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color);"></textarea>
+                </div>
+                <button type="submit" class="btn-3d" style="width: 100%;">إرسال الرسالة</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <div class="logo" style="color: #fff; margin-bottom: 1rem;">إيليت <span>للعقارات</span></div>
+                <p style="opacity: 0.7; font-size: 0.9rem;">شريكك الموثوق في عالم العقارات.</p>
+            </div>
+            <div class="footer-col">
+                <h4>روابط سريعة</h4>
+                <ul>
+                    <li><a href="#hero">الرئيسية</a></li>
+                    <li><a href="#featured">العقارات المميزة</a></li>
+                    <li><a href="#contact">اتصل بنا</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            جميع الحقوق محفوظة © 2026 إيليت للعقارات
+        </div>
+    </footer>
+
+    <!-- Property Details Modal -->
+    <div class="modal-overlay" id="propertyModal">
+        <div class="modal-content">
+            <div class="modal-close" id="closeModal"><i class="fas fa-times"></i></div>
+            <div class="modal-body">
+                <div class="modal-gallery">
+                    <img id="modalImg" src="" alt="Property Detail">
+                </div>
+                <div class="modal-info">
+                    <h2 id="modalTitle">عنوان العقار</h2>
+                    <span class="modal-price" id="modalPrice">$000,000</span>
+                    <p class="modal-desc" id="modalDesc">وصف العقار...</p>
+                    
+                    <div class="modal-features" id="modalFeatures">
+                        <!-- Features injected via JS -->
+                    </div>
+
+                    <button class="modal-contact-btn" onclick="document.getElementById('contact').scrollIntoView(); closeModalFunc();">
+                        <i class="fas fa-envelope"></i> اطلب عرض سعر
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.
+    </div>
+
+    <script>
+        // Detailed Property Data
+        const properties = [
+            {
+                id: 1,
+                title: "فيلا مودرن مع مسبح",
+                price: "$450,000",
+                size: "350 م²",
+                rooms: "5 غرف",
+                baths: "4 حمام",
+                img: "https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/1648746df-9da4-43d6-b7aa-44566a2b9328.png",
+                desc: "فيلا عصرية بتصميم فريد يجمع بين اللون الأزرق الداكن والرمادي. تتميز بمسبح خاص، حديقة واسعة، وتشطيبات داخلية فاخرة باستخدام أجود أنواع الرخام والخشب.",
+                features: ["مسبح خاص", "موقف سيارات", "نظام ذكي", "حديقة"]
+            },
+            {
+                id: 2,
+                title: "شقة فاخرة في وسط المدينة",
+                price: "$150,000",
+                size: "120 م²",
+                rooms: "3 غرف",
+                baths: "2 حمام",
+                img: "https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/14f18eefe-5b73-4830-a51a-3b759d3943ee.png",
+                desc: "شقة سكنية تقع في برج حديث في قلب المدينة. إطلالة بانورامية، قريبة من جميع المرافق الحيوية، وتصميم داخلي يعتمد على الألوان الهادئة والمريحة.",
+                features: ["إطلالة مدينة", "صالة رياضية", "أمن 24/7", "مصعد"]
+            },
+            {
+                id: 3,
+                title: "منزل ريفي عصري",
+                price: "$320,000",
+                size: "250 م²",
+                rooms: "4 غرف",
+                baths: "3 حمام",
+                img: "https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/1d00a4995-a04e-42be-adef-c15f0ce51bc1.png",
+                desc: "منزل هادئ في ضواحي المدينة، يتميز بتصميم داخلي دافئ باستخدام درجات البني والبيج. مثالي للعائلات التي تبحث عن الهدوء والخصوصية.",
+                features: ["هدوء تام", "طاقة شمسية", "مطبخ كبير", "غرفة دراسة"]
+            },
+            {
+                id: 4,
+                title: "برج تجاري أسود",
+                price: "$1,200,000",
+                size: "500 م²",
+                rooms: "مكاتب",
+                baths: "6 حمام",
+                img: "https://image.qwenlm.ai/public_source/4645cb69-0ce9-4d7a-8d8c-e2145e91aab2/1e555d287-0b40-420e-93bf-05a3974a17c3.png",
+                desc: "مقر شركة فاخر في برج زجاجي أسود اللون. يعكس الفخامة والهيبة، مجهز بأحدث تقنيات الاتصالات والأمن.",
+                features: ["موقع استراتيجي", "طابق كامل", "غرف اجتماعات", "كافيتريا"]
+            }
+        ];
+
+        // Render Properties
+        const propertiesGrid = document.getElementById('propertiesGrid');
+        properties.forEach(prop => {
+            const card = document.createElement('div');
+            card.className = 'property-card gsap-fade-up';
+            card.innerHTML = `
+                <div class="property-img">
+                    <img src="${prop.img}" alt="${prop.title}">
+                </div>
+                <div class="property-info">
+                    <span class="property-price">${prop.price}</span>
+                    <h3 class="property-title">${prop.title}</h3>
+                    <div class="property-details">
+                        <span><i class="fas fa-ruler-combined"></i> ${prop.size}</span>
+                        <span><i class="fas fa-bed"></i> ${prop.rooms}</span>
+                    </div>
+                    <button class="property-btn" onclick="openModal(${prop.id})">عرض التفاصيل</button>
+                </div>
+            `;
+            propertiesGrid.appendChild(card);
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('propertyModal');
+        const closeBtn = document.getElementById('closeModal');
+
+        function openModal(id) {
+            const prop = properties.find(p => p.id === id);
+            if (!prop) return;
+
+            document.getElementById('modalImg').src = prop.img;
+            document.getElementById('modalTitle').innerText = prop.title;
+            document.getElementById('modalPrice').innerText = prop.price;
+            document.getElementById('modalDesc').innerText = prop.desc;
+            
+            const featuresContainer = document.getElementById('modalFeatures');
+            featuresContainer.innerHTML = prop.features.map(f => `
+                <div class="feature-item"><i class="fas fa-check-circle"></i> ${f}</div>
+            `).join('');
+            
+            // Add static details
+            featuresContainer.innerHTML += `
+                <div class="feature-item"><i class="fas fa-ruler"></i> ${prop.size}</div>
+                <div class="feature-item"><i class="fas fa-bed"></i> ${prop.rooms}</div>
+                <div class="feature-item"><i class="fas fa-bath"></i> ${prop.baths}</div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModalFunc() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeBtn.addEventListener('click', closeModalFunc);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModalFunc();
+        });
+
+        // Dark Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const icon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // Form Submission
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'جاري الإرسال...';
+            setTimeout(() => {
+                btn.innerText = originalText;
+                e.target.reset();
+                document.getElementById('notification').classList.add('show');
+                setTimeout(() => document.getElementById('notification').classList.remove('show'), 3000);
+            }, 1500);
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.from(".gsap-hero", { duration: 1, y: 50, opacity: 0, stagger: 0.2, ease: "power3.out" });
+        
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.getElementById('heroBg').style.transform = `translateY(${scrolled * 0.5}px)`;
+        });
+
+        gsap.utils.toArray('.gsap-fade-up').forEach(element => {
+            gsap.from(element, {
+                scrollTrigger: { trigger: element, start: "top 80%" },
+                y: 50, opacity: 0, duration: 1, ease: "power3.out"
+            });
+        });
+    </script>
+</body>
+</html>
